@@ -1,0 +1,11 @@
+Explication de BD
+
+spring.datasource.url=jdbc:mysql://localhost:3306/shopflowdb
+
+jdbc:mysql://localhost:3306/shopflowdb
+            |        |        |
+           host     port     database
+
+
+
+http://localhost:8081/swagger-ui/index.html
