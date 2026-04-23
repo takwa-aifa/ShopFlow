@@ -2,7 +2,7 @@ package com.miniprojet.java.model;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import com.miniprojet.java.model.Product;
 import java.math.BigDecimal;
 
 @Entity
