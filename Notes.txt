@@ -1,0 +1,3 @@
+npx create-next-app@latest frontend (bech nasn3ou Next JS projet)
+to start the frontend edit the page page.tsx
+to start the project (npm start)
