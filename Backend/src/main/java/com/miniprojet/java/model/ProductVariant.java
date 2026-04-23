@@ -8,30 +8,26 @@ import java.math.BigDecimal;
 @Entity
 @Table(name = "product_variants")
 @Data
-@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@Builder
 public class ProductVariant {
 
+    // Primary Key
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @EqualsAndHashCode.Include
     private Long id;
 
+    // Foreign Key → Product (uses product.id)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
-    @Column(nullable = false)
-    private String attribut; // ex: "Taille", "Couleur"
+    // Type / Modèle (ex: "iPhone 13 Pro", "Size L", etc.)
+    @Column(name = "type_modele", nullable = false)
+    private String typeModele;
 
-    @Column(nullable = false)
-    private String valeur;   // ex: "M", "Rouge"
-
-    @Builder.Default
-    private Integer stockSupplementaire = 0;
-
-    @Builder.Default
-    private BigDecimal prixDelta = BigDecimal.ZERO;
+    // Price difference
+    @Column(name = "prix_delta", precision = 10, scale = 2)
+    private BigDecimal prixDelta;
 }
