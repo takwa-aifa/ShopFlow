@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
+<<<<<<< HEAD
 import { apiRequest } from "../../src/lib/api";
+=======
+>>>>>>> 7ce395f97e89dfd97b5e8080c937b505d85cddd1
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -47,6 +50,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
       const payload = isLogin
         ? { email: formData.email, motDePasse: formData.motDePasse }
         : {
+<<<<<<< HEAD
           prenom: formData.prenom,
           nom: formData.nom,
           email: formData.email,
@@ -60,6 +64,21 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
             },
           }),
         };
+=======
+            prenom: formData.prenom,
+            nom: formData.nom,
+            email: formData.email,
+            motDePasse: formData.motDePasse,
+            role: activeRole, // "CUSTOMER" or "SELLER"
+            ...(activeRole === "SELLER" && {
+              sellerProfile: {
+                nomBoutique: formData.nomBoutique,
+                description: formData.description,
+                logo: formData.logo,
+              },
+            }),
+          };
+>>>>>>> 7ce395f97e89dfd97b5e8080c937b505d85cddd1
 
       const data = await apiRequest(endpoint, {
         method: "POST",
@@ -113,10 +132,18 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
             <button
               key={role}
               onClick={() => setActiveRole(role)}
+<<<<<<< HEAD
               className={`flex-1 py-3 text-sm font-semibold transition-colors ${activeRole === role
                   ? "text-blue-600 border-b-2 border-blue-600"
                   : "text-gray-500"
                 }`}
+=======
+              className={`flex-1 py-3 text-sm font-semibold transition-colors ${
+                activeRole === role
+                  ? "text-blue-600 border-b-2 border-blue-600"
+                  : "text-gray-500"
+              }`}
+>>>>>>> 7ce395f97e89dfd97b5e8080c937b505d85cddd1
             >
               {role === "CUSTOMER" ? "Client" : "Vendeur"}
             </button>
@@ -124,6 +151,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
+<<<<<<< HEAD
           {/* AJOUTEZ CECI JUSTE EN DESSOUS */}
           {errorMsg && (
             <div className="p-3 text-sm text-red-600 bg-red-100 rounded-lg">
@@ -132,6 +160,8 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
           )}
           {/* FIN DE L'AJOUT */}
 
+=======
+>>>>>>> 7ce395f97e89dfd97b5e8080c937b505d85cddd1
           {/* Registration Fields [cite: 8] */}
           {!isLogin && (
             <div className="grid grid-cols-2 gap-4">

@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8081/api";
+=======
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api";
+>>>>>>> 7ce395f97e89dfd97b5e8080c937b505d85cddd1
 
 export async function apiRequest(endpoint: string, options: RequestInit = {}) {
   const token = localStorage.getItem("access_token");
