@@ -39,7 +39,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
     }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     setIsLoading(true);
@@ -50,97 +50,53 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         ? "/auth/login"
         : "/auth/register";
 
-      let payload: any;
-
-      if (isLogin) {
-        payload = {
-          email: formData.email,
-          motDePasse: formData.motDePasse,
-        };
-      } else {
-        payload = {
+      // This structure matches your User.java and SellerProfile.java
+      const payload = isLogin
+        ? { email: formData.email, motDePasse: formData.motDePasse }
+        : {
+<<<<<<< HEAD
           prenom: formData.prenom,
           nom: formData.nom,
           email: formData.email,
           motDePasse: formData.motDePasse,
-          role: activeRole,
+          role: activeRole, // "CUSTOMER" or "SELLER"
+          ...(activeRole === "SELLER" && {
+            sellerProfile: {
+              nomBoutique: formData.nomBoutique,
+              description: formData.description,
+              logo: formData.logo,
+            },
+          }),
         };
-
-        if (activeRole === "SELLER") {
-          payload.sellerProfile = {
-            nomBoutique: formData.nomBoutique,
-            description: formData.description,
-            logo: formData.logo,
+=======
+            prenom: formData.prenom,
+            nom: formData.nom,
+            email: formData.email,
+            motDePasse: formData.motDePasse,
+            role: activeRole, // "CUSTOMER" or "SELLER"
+            ...(activeRole === "SELLER" && {
+              sellerProfile: {
+                nomBoutique: formData.nomBoutique,
+                description: formData.description,
+                logo: formData.logo,
+              },
+            }),
           };
-        }
-      }
+>>>>>>> 7ce395f97e89dfd97b5e8080c937b505d85cddd1
 
       const data = await apiRequest(endpoint, {
         method: "POST",
         body: JSON.stringify(payload),
       });
 
-      /*
-        =========================
-        Stockage des tokens JWT
-        =========================
-      */
-
-      if (data.access_token) {
-        localStorage.setItem(
-          "access_token",
-          data.access_token,
-        );
-      }
-
-      if (data.refresh_token) {
-        localStorage.setItem(
-          "refresh_token",
-          data.refresh_token,
-        );
-      }
-
-      /*
-        =========================
-        Nom affiché utilisateur
-        =========================
-      */
-
-      let displayValue = "";
-
-      if (
-        data.user &&
-        data.user.prenom
-      ) {
-        displayValue =
-          `${data.user.prenom} ${data.user.nom}`;
-      } else if (
-        !isLogin &&
-        formData.prenom
-      ) {
-        displayValue =
-          `${formData.prenom} ${formData.nom}`;
-      } else {
-        displayValue = formData.email;
-      }
-
-      localStorage.setItem(
-        "user_name",
-        displayValue,
-      );
+      // Save tokens (Project requirement mentions access & refresh tokens)
+      localStorage.setItem("access_token", data.access_token);
+      localStorage.setItem("refresh_token", data.refresh_token);
 
       onClose();
-
-      window.location.reload();
-
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setErrorMsg(err.message);
-      } else {
-        setErrorMsg(
-          "Une erreur inattendue est survenue",
-        );
-      }
+      window.location.reload(); // Refresh to update UI state
+    } catch (err: any) {
+      setErrorMsg(err.message);
     } finally {
       setIsLoading(false);
     }
@@ -182,38 +138,40 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         {/* Role Switch */}
 
         <div className="flex border-b dark:border-zinc-800">
-          {(["CUSTOMER", "SELLER"] as Role[]).map(
-            (role) => (
-              <button
-                key={role}
-                type="button"
-                onClick={() =>
-                  setActiveRole(role)
-                }
-                className={`flex-1 py-3 text-sm font-semibold transition-colors ${
-                  activeRole === role
-                    ? "text-blue-600 border-b-2 border-blue-600"
-                    : "text-gray-500"
+          {(["CUSTOMER", "SELLER"] as Role[]).map((role) => (
+            <button
+              key={role}
+              onClick={() => setActiveRole(role)}
+<<<<<<< HEAD
+              className={`flex-1 py-3 text-sm font-semibold transition-colors ${activeRole === role
+                  ? "text-blue-600 border-b-2 border-blue-600"
+                  : "text-gray-500"
                 }`}
-              >
-                {role === "CUSTOMER"
-                  ? "Client"
-                  : "Vendeur"}
-              </button>
-            ),
-          )}
+=======
+              className={`flex-1 py-3 text-sm font-semibold transition-colors ${
+                activeRole === role
+                  ? "text-blue-600 border-b-2 border-blue-600"
+                  : "text-gray-500"
+              }`}
+>>>>>>> 7ce395f97e89dfd97b5e8080c937b505d85cddd1
+            >
+              {role === "CUSTOMER" ? "Client" : "Vendeur"}
+            </button>
+          ))}
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="p-6 space-y-4 overflow-y-auto"
-        >
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
+<<<<<<< HEAD
+          {/* AJOUTEZ CECI JUSTE EN DESSOUS */}
           {errorMsg && (
             <div className="p-3 text-sm text-red-600 bg-red-100 rounded-lg">
               {errorMsg}
             </div>
           )}
 
+=======
+>>>>>>> 7ce395f97e89dfd97b5e8080c937b505d85cddd1
+          {/* Registration Fields [cite: 8] */}
           {!isLogin && (
             <div className="grid grid-cols-2 gap-4">
               <input
