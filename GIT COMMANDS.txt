@@ -9,9 +9,6 @@ git commit -m "Added login feature"
 
 
 git push origin branch-name 
-=======
-git push origin feature-login 
-gestion-erreur-auth
 
 ======merge to main=====
 git checkout main
@@ -25,9 +22,9 @@ git merge feature-login
 =======push the updated main to GitHub===
 git push origin main
 
-Better workflow (to avoid this next time)
+====Better workflow (to avoid this next time)====
 
-Before merging, ALWAYS do:
+=====Before merging, ALWAYS do:=====
 
 git checkout your-branch
 git pull origin main
