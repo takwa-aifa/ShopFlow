@@ -24,3 +24,12 @@ git merge feature-login
 
 =======push the updated main to GitHub===
 git push origin main
+
+Better workflow (to avoid this next time)
+
+Before merging, ALWAYS do:
+
+git checkout your-branch
+git pull origin main
+
+➡️ This prevents conflicts at the final merge stage.
