@@ -1,0 +1,23 @@
+GIT COMMANDS TO PUSH BRANCH INTO MAIN :
+git status (pour verifier)
+
+git checkout -b branch-name (pour creer une branche melouwel )
+
+====after complete====
+git add .
+git commit -m "Added login feature"
+
+ ======Push your branch to GitHub======
+git push origin feature-login 
+
+======merge to main=====
+git checkout main
+
+====Pull the latest version of main (VERY IMPORTANT)===
+git pull origin main
+
+======Merge the branch into main======
+git merge feature-login
+
+=======push the updated main to GitHub===
+git push origin main

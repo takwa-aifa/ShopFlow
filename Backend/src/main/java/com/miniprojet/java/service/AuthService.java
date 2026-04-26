@@ -3,15 +3,17 @@ package com.miniprojet.java.service;
 import com.miniprojet.java.dto.*;
 import com.miniprojet.java.model.*;
 import com.miniprojet.java.repository.*;
+import com.miniprojet.java.exception.AuthenticationException; 
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Map;
+
 @Service
 @RequiredArgsConstructor
-
 public class AuthService {
 
     private final UserRepository userRepository;
@@ -20,12 +22,11 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        // 1. Vérifier si l'email existe déjà
+        // Erreur spécifique : Email déjà pris
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Cet email est déjà utilisé");
+            throw new AuthenticationException("Un compte existe déjà avec cet email.");
         }
 
-        // 2. Créer l'utilisateur
         User user = User.builder()
                 .prenom(request.getPrenom())
                 .nom(request.getNom())
@@ -37,7 +38,6 @@ public class AuthService {
 
         User savedUser = userRepository.save(user);
 
-        // 3. Si c'est un vendeur, créer son profil boutique
         if (request.getRole() == Role.SELLER && request.getSellerProfile() != null) {
             SellerProfile profile = SellerProfile.builder()
                     .user(savedUser)
@@ -49,7 +49,6 @@ public class AuthService {
             sellerProfileRepository.save(profile);
         }
 
-        // 4. Retourner les tokens (simulés ici, générez vos vrais JWT avec une classe JwtUtils)
         return AuthResponse.builder()
                 .accessToken("dummy-access-token-" + savedUser.getEmail())
                 .refreshToken("dummy-refresh-token")
@@ -57,12 +56,19 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
+        // Erreur spécifique : Utilisateur introuvable
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+                .orElseThrow(() -> new AuthenticationException("Aucun compte trouvé pour cet email."));
 
+        // Erreur spécifique : Mot de passe incorrect
         if (!passwordEncoder.matches(request.getMotDePasse(), user.getMotDePasse())) {
-            throw new RuntimeException("Mot de passe incorrect");
+            throw new AuthenticationException("Mot de passe incorrect.");
         }
+
+        // Optionnel : Vérifier si le rôle correspond à l'onglet sélectionné au frontend
+        // if (!user.getRole().name().equalsIgnoreCase(request.getRole())) {
+        //     throw new AuthenticationException("Ce compte n'est pas autorisé sur cet espace.");
+        // }
 
         return AuthResponse.builder()
                 .accessToken("new-jwt-token")
@@ -70,12 +76,29 @@ public class AuthService {
                 .build();
     }
 
+    // Dans AuthService.java, préférez ceci :
     public AuthResponse refreshToken(String token) {
-        // Logique de rafraîchissement ici
-        return new AuthResponse("new-access-token", token);
+        return AuthResponse.builder()
+                .accessToken("new-access-token")
+                .refreshToken(token)
+                .build();
     }
 
     public void logout(String email) {
-        // Logique de déconnexion (ex: supprimer le refresh token en DB)
+        // 1. Chercher l'utilisateur pour s'assurer qu'il existe
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AuthenticationException("Utilisateur introuvable pour la déconnexion."));
+
+        try {
+            // 2. Logique de déconnexion
+            // Si vous stockez des tokens en DB, vous les supprimeriez ici :
+            // tokenRepository.deleteByUser(user);
+
+            System.out.println("Déconnexion réussie pour l'utilisateur : " + email);
+
+        } catch (Exception e) {
+            // En cas de problème technique lors de la déconnexion
+            throw new RuntimeException("Une erreur est survenue lors de la déconnexion.");
+        }
     }
 }

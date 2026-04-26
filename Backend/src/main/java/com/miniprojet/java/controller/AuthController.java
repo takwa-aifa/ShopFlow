@@ -10,27 +10,21 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
-//@RequiredArgsConstructor
+@RequiredArgsConstructor // Lombok génère le constructeur pour authService
 @Tag(name = "Authentification", description = "Register, Login, Refresh, Logout")
 public class AuthController {
 
     private final AuthService authService;
-    public AuthController(AuthService authService) {
-        this.authService = authService;
-    }
 
     @PostMapping("/register")
     @Operation(summary = "Inscription d'un client ou vendeur")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
-        // Utilise le RegisterRequest de com.miniprojet.java.dto
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
     }
 
@@ -48,9 +42,10 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    @Operation(summary = "Déconnexion — invalidation du refresh token")
-    public ResponseEntity<Void> logout(@AuthenticationPrincipal UserDetails userDetails) {
-        authService.logout(userDetails.getUsername());
+    @Operation(summary = "Déconnexion")
+    public ResponseEntity<Void> logout(@RequestBody Map<String, String> body) {
+        // On récupère l'email depuis le body pour identifier qui déconnecter
+        authService.logout(body.get("email"));
         return ResponseEntity.noContent().build();
     }
 }
