@@ -16,4 +16,15 @@ public class AuthResponse {
 
     @JsonProperty("refresh_token")
     private String refreshToken;
+
+    // Ajoutez ceci pour envoyer les infos au frontend
+    private UserInfo user;
+
+    @Data
+    @Builder
+    public static class UserInfo {
+        private String prenom;
+        private String nom;
+        private String email;
+    }
 }

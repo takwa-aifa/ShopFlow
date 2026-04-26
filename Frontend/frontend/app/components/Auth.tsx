@@ -1,10 +1,7 @@
 "use client";
 
 import { useState } from "react";
-<<<<<<< HEAD
 import { apiRequest } from "../../src/lib/api";
-=======
->>>>>>> 7ce395f97e89dfd97b5e8080c937b505d85cddd1
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -40,22 +37,21 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
+  e.preventDefault();
+  setIsLoading(true);
+  setErrorMsg("");
 
-    try {
-      const endpoint = isLogin ? "/auth/login" : "/auth/register";
+  try {
+    const endpoint = isLogin ? "/auth/login" : "/auth/register";
 
-      // This structure matches your User.java and SellerProfile.java
-      const payload = isLogin
-        ? { email: formData.email, motDePasse: formData.motDePasse }
-        : {
-<<<<<<< HEAD
+    const payload = isLogin
+      ? { email: formData.email, motDePasse: formData.motDePasse }
+      : {
           prenom: formData.prenom,
           nom: formData.nom,
           email: formData.email,
           motDePasse: formData.motDePasse,
-          role: activeRole, // "CUSTOMER" or "SELLER"
+          role: activeRole,
           ...(activeRole === "SELLER" && {
             sellerProfile: {
               nomBoutique: formData.nomBoutique,
@@ -64,39 +60,39 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
             },
           }),
         };
-=======
-            prenom: formData.prenom,
-            nom: formData.nom,
-            email: formData.email,
-            motDePasse: formData.motDePasse,
-            role: activeRole, // "CUSTOMER" or "SELLER"
-            ...(activeRole === "SELLER" && {
-              sellerProfile: {
-                nomBoutique: formData.nomBoutique,
-                description: formData.description,
-                logo: formData.logo,
-              },
-            }),
-          };
->>>>>>> 7ce395f97e89dfd97b5e8080c937b505d85cddd1
 
-      const data = await apiRequest(endpoint, {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
+    const data = await apiRequest(endpoint, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
 
-      // Save tokens (Project requirement mentions access & refresh tokens)
-      localStorage.setItem("access_token", data.access_token);
-      localStorage.setItem("refresh_token", data.refresh_token);
+    // Sauvegarde des tokens
+    localStorage.setItem("access_token", data.access_token);
+    localStorage.setItem("refresh_token", data.refresh_token);
 
-      onClose();
-      window.location.reload(); // Refresh to update UI state
-    } catch (err: any) {
-      setErrorMsg(err.message);
-    } finally {
-      setIsLoading(false);
+    // Extraction du nom : Priorité à la réponse du serveur (data.user)
+    let displayValue = "";
+    
+    if (data.user && data.user.prenom) {
+      displayValue = `${data.user.prenom} ${data.user.nom}`;
+    } else if (!isLogin && formData.prenom) {
+      // Cas de l'inscription si le serveur ne renvoie pas l'objet user immédiatement
+      displayValue = `${formData.prenom} ${formData.nom}`;
+    } else {
+      // Fallback sur l'email si aucune info de nom n'est disponible
+      displayValue = formData.email;
     }
-  };
+
+    localStorage.setItem("user_name", displayValue);
+
+    onClose();
+    window.location.reload(); 
+  } catch (err: any) {
+    setErrorMsg(err.message);
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm">
@@ -132,18 +128,11 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
             <button
               key={role}
               onClick={() => setActiveRole(role)}
-<<<<<<< HEAD
-              className={`flex-1 py-3 text-sm font-semibold transition-colors ${activeRole === role
-                  ? "text-blue-600 border-b-2 border-blue-600"
-                  : "text-gray-500"
-                }`}
-=======
               className={`flex-1 py-3 text-sm font-semibold transition-colors ${
                 activeRole === role
                   ? "text-blue-600 border-b-2 border-blue-600"
                   : "text-gray-500"
               }`}
->>>>>>> 7ce395f97e89dfd97b5e8080c937b505d85cddd1
             >
               {role === "CUSTOMER" ? "Client" : "Vendeur"}
             </button>
@@ -151,7 +140,6 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
-<<<<<<< HEAD
           {/* AJOUTEZ CECI JUSTE EN DESSOUS */}
           {errorMsg && (
             <div className="p-3 text-sm text-red-600 bg-red-100 rounded-lg">
@@ -160,8 +148,6 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
           )}
           {/* FIN DE L'AJOUT */}
 
-=======
->>>>>>> 7ce395f97e89dfd97b5e8080c937b505d85cddd1
           {/* Registration Fields [cite: 8] */}
           {!isLogin && (
             <div className="grid grid-cols-2 gap-4">
