@@ -3,14 +3,12 @@ package com.miniprojet.java.service;
 import com.miniprojet.java.dto.*;
 import com.miniprojet.java.model.*;
 import com.miniprojet.java.repository.*;
-import com.miniprojet.java.exception.AuthenticationException; 
+import com.miniprojet.java.exception.AuthenticationException;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -19,14 +17,15 @@ public class AuthService {
     private final UserRepository userRepository;
     private final SellerProfileRepository sellerProfileRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService; // Injection du service pour les vrais tokens
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        // Erreur spécifique : Email déjà pris
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new AuthenticationException("Un compte existe déjà avec cet email.");
         }
 
+        // 1. Création de l'utilisateur
         User user = User.builder()
                 .prenom(request.getPrenom())
                 .nom(request.getNom())
@@ -38,67 +37,72 @@ public class AuthService {
 
         User savedUser = userRepository.save(user);
 
+        // 2. Création du profil vendeur si nécessaire (Correction du bug "Profil introuvable")
         if (request.getRole() == Role.SELLER && request.getSellerProfile() != null) {
             SellerProfile profile = SellerProfile.builder()
                     .user(savedUser)
                     .nomBoutique(request.getSellerProfile().getNomBoutique())
                     .description(request.getSellerProfile().getDescription())
                     .logo(request.getSellerProfile().getLogo())
-                    .note(0.0)
                     .build();
             sellerProfileRepository.save(profile);
         }
 
+        // 3. Génération du vrai Token
+        String token = jwtService.generateToken(savedUser);
+
         return AuthResponse.builder()
-                .accessToken("dummy-access-token-" + savedUser.getEmail())
-                .refreshToken("dummy-refresh-token")
+                .accessToken(token)
+                .user(AuthResponse.UserInfo.builder()
+                        .prenom(savedUser.getPrenom())
+                        .nom(savedUser.getNom())
+                        .email(savedUser.getEmail())
+                        .build())
                 .build();
     }
 
     public AuthResponse login(LoginRequest request) {
-        // Erreur spécifique : Utilisateur introuvable
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new AuthenticationException("Aucun compte trouvé pour cet email."));
+                .orElseThrow(() -> new AuthenticationException("Identifiants incorrects."));
 
-        // Erreur spécifique : Mot de passe incorrect
         if (!passwordEncoder.matches(request.getMotDePasse(), user.getMotDePasse())) {
-            throw new AuthenticationException("Mot de passe incorrect.");
+            throw new AuthenticationException("Identifiants incorrects.");
         }
 
-        // Optionnel : Vérifier si le rôle correspond à l'onglet sélectionné au frontend
-        // if (!user.getRole().name().equalsIgnoreCase(request.getRole())) {
-        //     throw new AuthenticationException("Ce compte n'est pas autorisé sur cet espace.");
-        // }
+        // Génération du vrai Token
+        String token = jwtService.generateToken(user);
 
         return AuthResponse.builder()
-                .accessToken("new-jwt-token")
-                .refreshToken("new-refresh-token")
+                .accessToken(token)
+                .user(AuthResponse.UserInfo.builder()
+                        .prenom(user.getPrenom())
+                        .nom(user.getNom())
+                        .email(user.getEmail())
+                        .build())
                 .build();
     }
 
-    // Dans AuthService.java, préférez ceci :
-    public AuthResponse refreshToken(String token) {
-        return AuthResponse.builder()
-                .accessToken("new-access-token")
-                .refreshToken(token)
-                .build();
-    }
-
-    public void logout(String email) {
-        // 1. Chercher l'utilisateur pour s'assurer qu'il existe
+    // FIX: Méthode manquante pour le Refresh Token
+    public AuthResponse refreshToken(String refreshToken) {
+        // Dans une version simplifiée, on récupère l'utilisateur du token
+        // et on en génère un nouveau
+        String email = jwtService.extractUsername(refreshToken);
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new AuthenticationException("Utilisateur introuvable pour la déconnexion."));
+                .orElseThrow(() -> new AuthenticationException("Token invalide"));
 
-        try {
-            // 2. Logique de déconnexion
-            // Si vous stockez des tokens en DB, vous les supprimeriez ici :
-            // tokenRepository.deleteByUser(user);
+        String newAccessToken = jwtService.generateToken(user);
 
-            System.out.println("Déconnexion réussie pour l'utilisateur : " + email);
+        return AuthResponse.builder()
+                .accessToken(newAccessToken)
+                .refreshToken(refreshToken)
+                .build();
+    }
 
-        } catch (Exception e) {
-            // En cas de problème technique lors de la déconnexion
-            throw new RuntimeException("Une erreur est survenue lors de la déconnexion.");
-        }
+    // FIX: Méthode manquante pour le Logout
+    public void logout(String email) {
+        // En JWT (Stateless), le logout se fait principalement côté Frontend
+        // en supprimant le token du localStorage.
+        // Ici, on peut ajouter une logique de logging ou de blacklist si besoin.
+        System.out.println("Déconnexion de l'utilisateur : " + email);
     }
 }

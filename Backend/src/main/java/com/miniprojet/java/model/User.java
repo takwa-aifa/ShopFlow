@@ -7,9 +7,13 @@ import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 @Entity
@@ -20,7 +24,7 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true) //cryptage
-public class User {
+public class User implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -49,7 +53,7 @@ public class User {
     private LocalDateTime dateCreation = LocalDateTime.now();
 
     // ---------- RELATIONS ----------
-    /*
+
     @OneToOne(mappedBy = "user",
             cascade = CascadeType.ALL,
             orphanRemoval = true)
@@ -66,6 +70,43 @@ public class User {
             orphanRemoval = true)
     private Cart cart;
 
-     */
+    // --- MÉTHODES À IMPLÉMENTER POUR USERDETAILS ---
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        // Retourne le rôle de l'utilisateur (ex: ROLE_CUSTOMER ou ROLE_SELLER)
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+    }
+
+    @Override
+    public String getPassword() {
+        return motDePasse;
+    }
+
+    @Override
+    public String getUsername() {
+        // Dans votre cas, l'identifiant est l'email
+        return email;
+    }
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return true; // Le compte n'expire pas
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true; // Le compte n'est pas verrouillé
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true; // Le mot de passe n'expire pas
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return actif; // Utilise votre champ "actif"
+    }
 
 }
