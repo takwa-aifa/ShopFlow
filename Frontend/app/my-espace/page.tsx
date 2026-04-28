@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { apiRequest } from "../../src/lib/api"; // Ajustez le chemin selon votre structure
+import AddProductModal from "../components/AddProductModal"; // <-- Import the new modal
 
 interface DashboardData {
   sellerId: number;
@@ -18,6 +19,8 @@ export default function MyEspace() {
   );
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  // NEW STATE: Manage Modal Visibility
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchDashboard = async () => {
@@ -46,6 +49,12 @@ export default function MyEspace() {
     fetchDashboard();
   }, []);
 
+  // Function to run after a product is successfully added
+  const handleProductAdded = () => {
+    alert("Produit ajouté avec succès !");
+    // You can also trigger a re-fetch of the product table data here later
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center dark:bg-black dark:text-white">
@@ -72,6 +81,13 @@ export default function MyEspace() {
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-black font-sans text-gray-900 dark:text-gray-100 p-4 sm:p-8">
+      {/* ADD THE MODAL COMPONENT HERE */}
+      <AddProductModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onSuccess={handleProductAdded}
+        sellerId={dashboardData?.sellerId || 0} // <-- Pass the ID here!
+      />
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -168,7 +184,11 @@ export default function MyEspace() {
 
             {/* Boutons d'actions */}
             <div className="flex flex-wrap gap-3">
-              <button className="flex items-center px-4 py-2 bg-green-600 text-white text-sm font-semibold rounded-lg hover:bg-green-700 transition-colors shadow-sm">
+              {/* UPDATE THIS BUTTON: Add onClick handler */}
+              <button
+                onClick={() => setIsAddModalOpen(true)}
+                className="flex items-center px-4 py-2 bg-green-600 text-white text-sm font-semibold rounded-lg hover:bg-green-700 transition-colors shadow-sm"
+              >
                 <svg
                   className="w-4 h-4 mr-2"
                   fill="none"

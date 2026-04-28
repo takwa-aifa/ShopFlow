@@ -48,6 +48,14 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers(
+                                "/api/products",
+                                "/api/products/**",
+                                "/api/categories",
+                                "/api/categories/**",
+                                "/api/upload",
+                                "/uploads/**"          // so product images are publicly accessible
+                        ).permitAll()
                         .requestMatchers("/api/dashboard/seller").hasAuthority("ROLE_SELLER")
                         .anyRequest().authenticated()
                 )
