@@ -10,6 +10,7 @@ import lombok.EqualsAndHashCode;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -46,6 +47,11 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private Role role;
 
+    @JsonIgnore
+    public Role getRole() {
+        return role;
+    }
+
     @Builder.Default
     private boolean actif = false;
 
@@ -57,21 +63,25 @@ public class User implements UserDetails {
     @OneToOne(mappedBy = "user",
             cascade = CascadeType.ALL,
             orphanRemoval = true)
+    @JsonIgnore
     private SellerProfile sellerProfile;
 
     @OneToMany(mappedBy = "user",
             cascade = CascadeType.ALL,
             orphanRemoval = true)
     @Builder.Default
+    @JsonIgnore
     private List<Address> addresses = new ArrayList<>();
 
     @OneToOne(mappedBy = "customer",
             cascade = CascadeType.ALL,
             orphanRemoval = true)
+    @JsonIgnore
     private Cart cart;
 
     // --- MÉTHODES À IMPLÉMENTER POUR USERDETAILS ---
 
+    @JsonIgnore
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         // Retourne le rôle de l'utilisateur (ex: ROLE_CUSTOMER ou ROLE_SELLER)
@@ -108,5 +118,6 @@ public class User implements UserDetails {
     public boolean isEnabled() {
         return actif; // Utilise votre champ "actif"
     }
+
 
 }

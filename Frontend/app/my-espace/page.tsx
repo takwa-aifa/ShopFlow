@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { apiRequest } from "../../src/lib/api";
+import { apiRequest } from "../../src/lib/api"; // Ajustez le chemin selon votre structure
+import AddProductModal from "../components/AddProductModal"; // <-- Import the new modal
 
 interface DashboardData {
   sellerId: number;
@@ -36,6 +37,8 @@ export default function MyEspace() {
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  // NEW STATE: Manage Modal Visibility
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   // ── États produits (API) ─────────────────────────────────────────────
   const [products, setProducts]       = useState<Product[]>([]);
@@ -58,6 +61,11 @@ export default function MyEspace() {
   const [form, setForm] = useState({
     nomProduit: "", description: "", prix: "", stock: "", imageProduit: "",
   });
+
+  const handleProductAdded = () => {
+    showSuccess("✓ Produit ajouté avec succès !");
+    fetchProducts(0);
+  };
 
   // ── FIX boucle infinie : [] = une seule fois ─────────────────────────
   useEffect(() => {
@@ -241,6 +249,13 @@ export default function MyEspace() {
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-black font-sans text-gray-900 dark:text-gray-100 p-4 sm:p-8">
+      {/* ADD THE MODAL COMPONENT HERE */}
+      <AddProductModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onSuccess={handleProductAdded}
+        sellerId={dashboardData?.sellerId || 0} // <-- Pass the ID here!
+      />
       <div className="max-w-7xl mx-auto space-y-6">
 
         {/* ── Header ── (identique original) */}
@@ -348,18 +363,23 @@ export default function MyEspace() {
 
             {/* Boutons d'actions — identiques original, connectés à l'API */}
             <div className="flex flex-wrap gap-3">
-
-              {/* + Ajouter Produit */}
+              {/* UPDATE THIS BUTTON: Add onClick handler */}
               <button
-                onClick={() => {
-                  setForm({ nomProduit: "", description: "", prix: "", stock: "", imageProduit: "" });
-                  setActionError("");
-                  setShowAddModal(true);
-                }}
+                onClick={() => setIsAddModalOpen(true)}
                 className="flex items-center px-4 py-2 bg-green-600 text-white text-sm font-semibold rounded-lg hover:bg-green-700 transition-colors shadow-sm"
               >
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
+                <svg
+                  className="w-4 h-4 mr-2"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M12 4v16m8-8H4"
+                  ></path>
                 </svg>
                 Ajouter Produit
               </button>

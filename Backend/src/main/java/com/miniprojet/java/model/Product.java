@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 
 @Entity
 @Table(name = "products")
@@ -19,6 +21,15 @@ public class Product {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "seller_id", nullable = false)
+    @JsonIgnoreProperties({
+            "hibernateLazyInitializer",
+            "handler",
+            "role",
+            "authorities",
+            "password",
+            "email",
+            "products"
+    })
     private User seller;
 
     @Column(name = "nom_produit", nullable = false)
@@ -45,6 +56,7 @@ public class Product {
 
     @ManyToOne
     @JoinColumn(name = "category_id")
+    @JsonIgnoreProperties("products") // <--- ADD THIS to stop Product -> Category -> Products loop
     private Category sousCategorie;
 
     @Column(name = "image_produit")

@@ -48,6 +48,7 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
+<<<<<<< HEAD
                         .requestMatchers("/swagger-ui/**", "/api-docs/**").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET,
                                 "/api/products/**").permitAll()
@@ -57,6 +58,16 @@ public class SecurityConfig {
                                 "/api/products/**").hasAnyAuthority("ROLE_SELLER","ROLE_ADMIN")
                         .requestMatchers(org.springframework.http.HttpMethod.DELETE,
                                 "/api/products/**").hasAnyAuthority("ROLE_SELLER","ROLE_ADMIN")
+=======
+                        .requestMatchers(
+                                "/api/products",
+                                "/api/products/**",
+                                "/api/categories",
+                                "/api/categories/**",
+                                "/api/upload",
+                                "/uploads/**"          // so product images are publicly accessible
+                        ).permitAll()
+>>>>>>> e90a3090122c4948d3eaa99a4fcdc7a81ae64305
                         .requestMatchers("/api/dashboard/seller").hasAuthority("ROLE_SELLER")
                         .anyRequest().authenticated()
                 )
