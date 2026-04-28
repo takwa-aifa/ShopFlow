@@ -39,17 +39,21 @@ export default function Home() {
       try {
         const data = await apiRequest("/products");
         console.log("Raw data from API:", data);
-        if (Array.isArray(data)) {
-          setProducts(data);
+
+        // Check if data is a Spring Page object (has .content) or a standard Array
+        if (data && data.content && Array.isArray(data.content)) {
+          setProducts(data.content); // Use the content array for products
+        } else if (Array.isArray(data)) {
+          setProducts(data); // Fallback for the old simple list version
         } else {
-          console.error("API did not return an array:", data);
+          console.error("Unexpected API structure:", data);
           setProducts([]);
         }
       } catch (err) {
         console.error("Failed to fetch products:", err);
         setProducts([]);
       } finally {
-        setIsLoading(false); // ✅ Always runs, whether success or error
+        setIsLoading(false);
       }
     };
     fetchProducts();

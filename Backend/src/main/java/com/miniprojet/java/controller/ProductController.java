@@ -1,16 +1,15 @@
 package com.miniprojet.java.controller;
 
-<<<<<<< HEAD
 import com.miniprojet.java.dto.ProductRequest;
 import com.miniprojet.java.dto.ProductResponse;
 import com.miniprojet.java.dto.PromoRequest;
+import com.miniprojet.java.model.Product;
 import com.miniprojet.java.model.User;
+import com.miniprojet.java.repository.ProductRepository;
 import com.miniprojet.java.repository.UserRepository;
 import com.miniprojet.java.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,28 +18,61 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
-=======
-import com.miniprojet.java.model.Product;
-import com.miniprojet.java.repository.ProductRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
->>>>>>> e90a3090122c4948d3eaa99a4fcdc7a81ae64305
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/products")
-<<<<<<< HEAD
-@RequiredArgsConstructor
-@Tag(name = "Produits", description = "Gestion du catalogue produits")
+@RequestMapping("/api/products")  // <-- Add this if not already in your config
 public class ProductController {
 
     private final ProductService productService;
     private final UserRepository userRepository;
+    private final ProductRepository productRepository;
 
-    // GET /api/products
+    // ============================================
+    // CONSTRUCTOR (fixes the "might not have been initialized" error)
+    // ============================================
+    public ProductController(ProductService productService,
+                             UserRepository userRepository,
+                             ProductRepository productRepository) {
+        this.productService = productService;
+        this.userRepository = userRepository;
+        this.productRepository = productRepository;
+    }
+
+    // ============================================
+    // ORIGINAL LOGIC: GET ALL PRODUCTS (from DB)
+    // ============================================
+    @GetMapping("/all")
+    @Operation(summary = "Récupérer tous les produits de la base de données")
+    public ResponseEntity<List<Product>> getAllProducts() {
+        List<Product> products = productRepository.findAll();
+        return ResponseEntity.ok(products);
+    }
+
+    // ============================================
+    // NEW ENDPOINT: CREATE PRODUCT (basic version)
+    // ============================================
+    @PostMapping("/basic")
+    @Operation(summary = "Créer un produit (version basique)")
+    public ResponseEntity<?> createProductBasic(@RequestBody Product product) {
+        try {
+            product.setDateDeCreation(java.time.LocalDateTime.now());
+            product.setActif(true);
+            productRepository.save(product);
+
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(java.util.Map.of("message", "Produit ajouté avec succès"));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(java.util.Map.of("error", "Erreur: " + e.getMessage()));
+        }
+    }
+
+    // ============================================
+    // ADVANCED ENDPOINTS
+    // ============================================
+
     @GetMapping
     @Operation(summary = "Liste paginée des produits avec filtres")
     public ResponseEntity<Page<ProductResponse>> getProducts(
@@ -49,7 +81,7 @@ public class ProductController {
             @RequestParam(required = false) BigDecimal prixMax,
             @RequestParam(required = false) Long sellerId,
             @RequestParam(required = false) Boolean promo,
-            @RequestParam(defaultValue = "0")  int page,
+            @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "date") String sortBy) {
 
@@ -57,45 +89,40 @@ public class ProductController {
                 categoryId, prixMin, prixMax, sellerId, promo, page, size, sortBy));
     }
 
-    // GET /api/products/search?q=
     @GetMapping("/search")
     @Operation(summary = "Recherche full-text par nom ou description")
     public ResponseEntity<Page<ProductResponse>> search(
             @RequestParam String q,
-            @RequestParam(defaultValue = "0")  int page,
+            @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
         return ResponseEntity.ok(productService.searchProducts(q, page, size));
     }
 
-    // GET /api/products/top-selling
     @GetMapping("/top-selling")
     @Operation(summary = "Top 10 des produits les plus vendus")
     public ResponseEntity<List<ProductResponse>> topSelling() {
         return ResponseEntity.ok(productService.getTopSelling());
     }
 
-    // GET /api/products/my
     @GetMapping("/my")
     @Operation(summary = "Produits du vendeur connecté")
     public ResponseEntity<Page<ProductResponse>> myProducts(
             @AuthenticationPrincipal UserDetails userDetails,
-            @RequestParam(defaultValue = "0")  int page,
+            @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
-            @RequestParam(required = false)    String q) {
+            @RequestParam(required = false) String q) {
 
         return ResponseEntity.ok(
                 productService.getMyProducts(resolve(userDetails), page, size, q));
     }
 
-    // GET /api/products/{id}
     @GetMapping("/{id}")
     @Operation(summary = "Détail d'un produit avec variantes, avis et note")
     public ResponseEntity<ProductResponse> getById(@PathVariable Long id) {
         return ResponseEntity.ok(productService.getProductById(id));
     }
 
-    // POST /api/products
     @PostMapping
     @Operation(summary = "Créer un produit (SELLER/ADMIN)")
     public ResponseEntity<ProductResponse> create(
@@ -106,7 +133,6 @@ public class ProductController {
                 .body(productService.createProduct(request, resolve(userDetails)));
     }
 
-    // PUT /api/products/{id}
     @PutMapping("/{id}")
     @Operation(summary = "Modifier un produit")
     public ResponseEntity<ProductResponse> update(
@@ -118,7 +144,6 @@ public class ProductController {
                 productService.updateProduct(id, request, resolve(userDetails)));
     }
 
-    // PUT /api/products/{id}/promo
     @PutMapping("/{id}/promo")
     @Operation(summary = "Appliquer un prix promotionnel")
     public ResponseEntity<ProductResponse> addPromo(
@@ -130,7 +155,6 @@ public class ProductController {
                 productService.addPromo(id, request, resolve(userDetails)));
     }
 
-    // DELETE /api/products/{id}
     @DeleteMapping("/{id}")
     @Operation(summary = "Désactiver un produit (soft delete)")
     public ResponseEntity<Void> delete(
@@ -141,42 +165,11 @@ public class ProductController {
         return ResponseEntity.noContent().build();
     }
 
+    // ============================================
+    // PRIVATE HELPER
+    // ============================================
     private User resolve(UserDetails userDetails) {
         return userRepository.findByEmail(userDetails.getUsername())
                 .orElseThrow(() -> new RuntimeException("Utilisateur introuvable"));
-=======
-public class ProductController {
-
-    @Autowired
-    private ProductRepository productRepository;
-
-    @GetMapping
-    public ResponseEntity<List<Product>> getAllProducts() {
-        // Fetches all the products currently stored in your database
-        List<Product> products = productRepository.findAll();
-
-        return ResponseEntity.ok(products);
-    }
-
-    // NEW ENDPOINT: POST /api/products
-    @PostMapping
-    public ResponseEntity<?> createProduct(@RequestBody Product product) {
-        try {
-            // 1. Set default values
-            product.setDateDeCreation(java.time.LocalDateTime.now());
-            product.setActif(true);
-
-            // 2. Save
-            productRepository.save(product);
-
-            // 3. Return a simple Map instead of the Product object to avoid serialization loops/errors
-            return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(java.util.Map.of("message", "Produit ajouté avec succès"));
-        } catch (Exception e) {
-            e.printStackTrace(); // This will show the full error in your console
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(java.util.Map.of("error", "Erreur: " + e.getMessage()));
-        }
->>>>>>> e90a3090122c4948d3eaa99a4fcdc7a81ae64305
     }
 }
