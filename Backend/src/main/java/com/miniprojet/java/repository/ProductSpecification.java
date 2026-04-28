@@ -1,10 +1,7 @@
 package com.miniprojet.java.repository;
-
-import com.miniprojet.java.model.Category;
 import com.miniprojet.java.model.Product;
 import jakarta.persistence.criteria.*;
 import org.springframework.data.jpa.domain.Specification;
-
 import java.math.BigDecimal;
 
 public class ProductSpecification {
@@ -16,8 +13,10 @@ public class ProductSpecification {
     public static Specification<Product> hasCategory(Long categoryId) {
         return (root, query, cb) -> {
             if (categoryId == null) return cb.conjunction();
-            Join<Product, Category> cats = root.join("categories", JoinType.INNER);
-            return cb.equal(cats.get("id"), categoryId);
+            return cb.equal(root.get("sousCategorie").get("id"),
+                    String.valueOf(categoryId));
+            //sous-categorie est many to many
+
         };
     }
 

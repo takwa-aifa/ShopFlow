@@ -12,4 +12,7 @@ public class LoginRequest {
 
     @NotBlank(message = "Le mot de passe est obligatoire")
     private String motDePasse;
+
+    @NotBlank(message = "Le rôle est obligatoire")
+    private String roleRequested; // Sera "CLIENT" ou "VENDEUR"
 }

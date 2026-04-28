@@ -29,13 +29,6 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const token = localStorage.getItem("access_token");
-    if (token) {
-      setIsLoggedIn(true);
-    }
-  }, []);
-
-  useEffect(() => {
     const dummyProducts = Array.from({ length: 8 }).map((_, i) => ({
       id: i,
       name: `Product ${i + 1}`,

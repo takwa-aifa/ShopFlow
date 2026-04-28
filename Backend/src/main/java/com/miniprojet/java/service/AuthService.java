@@ -17,7 +17,7 @@ public class AuthService {
     private final UserRepository userRepository;
     private final SellerProfileRepository sellerProfileRepository;
     private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService; // Injection du service pour les vrais tokens
+    private final JwtService jwtService;
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
@@ -37,7 +37,7 @@ public class AuthService {
 
         User savedUser = userRepository.save(user);
 
-        // 2. Création du profil vendeur si nécessaire (Correction du bug "Profil introuvable")
+        // 2. Création du profil vendeur si nécessaire
         if (request.getRole() == Role.SELLER && request.getSellerProfile() != null) {
             SellerProfile profile = SellerProfile.builder()
                     .user(savedUser)
@@ -69,6 +69,22 @@ public class AuthService {
             throw new AuthenticationException("Identifiants incorrects.");
         }
 
+        // --- NOUVELLE GESTION DES ERREURS SPÉCIFIQUES (RÔLES) ---
+        String roleDemande = request.getRoleRequested(); // "CLIENT" ou "VENDEUR"
+
+        if ("VENDEUR".equalsIgnoreCase(roleDemande)) {
+            if (user.getRole() != Role.SELLER) {
+                throw new AuthenticationException("Ce compte n'est pas enregistré comme vendeur.");
+            }
+        } else if ("CLIENT".equalsIgnoreCase(roleDemande)) {
+            // Ici, on vérifie si l'utilisateur a un rôle autre que SELLER (ex: CUSTOMER ou USER)
+            // Adaptez selon vos rôles disponibles dans Role.java
+            if (user.getRole() == Role.SELLER) {
+                throw new AuthenticationException("Ce compte est un compte vendeur. Connectez-vous via l'onglet Vendeur.");
+            }
+        }
+        // -------------------------------------------------------
+
         // Génération du vrai Token
         String token = jwtService.generateToken(user);
 
@@ -82,10 +98,7 @@ public class AuthService {
                 .build();
     }
 
-    // FIX: Méthode manquante pour le Refresh Token
     public AuthResponse refreshToken(String refreshToken) {
-        // Dans une version simplifiée, on récupère l'utilisateur du token
-        // et on en génère un nouveau
         String email = jwtService.extractUsername(refreshToken);
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new AuthenticationException("Token invalide"));
@@ -98,11 +111,7 @@ public class AuthService {
                 .build();
     }
 
-    // FIX: Méthode manquante pour le Logout
     public void logout(String email) {
-        // En JWT (Stateless), le logout se fait principalement côté Frontend
-        // en supprimant le token du localStorage.
-        // Ici, on peut ajouter une logique de logging ou de blacklist si besoin.
         System.out.println("Déconnexion de l'utilisateur : " + email);
     }
 }
