@@ -13,6 +13,7 @@ export default function Home() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [userName, setUserName] = useState("");
+  const [userRole, setUserRole] = useState<string | null>(null);
 
   const API_BASE =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:8081/api";
@@ -21,15 +22,18 @@ export default function Home() {
   useEffect(() => {
     const token = localStorage.getItem("access_token");
     const storedName = localStorage.getItem("user_name");
+    const storedRole = localStorage.getItem("user_role");
 
     if (token) {
       setIsLoggedIn(true);
       if (storedName) {
         setUserName(storedName);
       }
+      if (storedRole) setUserRole(storedRole);
     } else {
       setIsLoggedIn(false);
       setUserName("");
+      setUserRole(null);
     }
   }, []);
 
@@ -146,7 +150,11 @@ export default function Home() {
                       </p>
                     </div>
                     <a
-                      href="/my-espace"
+                      href={
+                        userRole === "SELLER"
+                          ? "/my-espace"
+                          : "/my-espace-client"
+                      }
                       className="group flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-blue-600 hover:text-white transition-all duration-200 mx-2 rounded-lg"
                     >
                       <div className="bg-blue-100 dark:bg-blue-900/30 p-1.5 rounded-md mr-3 group-hover:bg-blue-500">
