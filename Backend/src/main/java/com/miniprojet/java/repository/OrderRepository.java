@@ -33,4 +33,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             " com.miniprojet.java.model.OrderStatus.PAID, " +
             " com.miniprojet.java.model.OrderStatus.PROCESSING)")
     long countCommandesEnAttente();
+    List<Order> findByCustomer_Id(Long customerId);
+    @Query("SELECT o FROM Order o ORDER BY o.dateCommande DESC")
+    List<Order> findRecentOrders(Pageable pageable);
 }

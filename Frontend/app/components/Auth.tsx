@@ -81,9 +81,28 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         localStorage.setItem("refresh_token", data.refreshToken || data.refresh_token);
       }
 
-      if (data.user) {
+      // Store user info from flat fields
+      if (data.userId) localStorage.setItem("user_id", data.userId.toString());
+      if (data.name) localStorage.setItem("user_name", data.name);
+      if (data.role) {
+        localStorage.setItem("user_role", data.role);
+      } 
+      // Fallback to nested user object
+      else if (data.user) {
+        if (data.user.id) localStorage.setItem("user_id", data.user.id.toString());
         const fullName = `${data.user.prenom ?? ""} ${data.user.nom ?? ""}`.trim();
         if (fullName) localStorage.setItem("user_name", fullName);
+        if (data.user.role) localStorage.setItem("user_role", data.user.role);
+      }
+
+      // ✅ STORE THE ROLE (important for redirection)
+      if (data.role) {
+        localStorage.setItem("user_role", data.role);
+      } else if (activeRole === "CUSTOMER") {
+        // Fallback if backend doesn't return role yet
+        localStorage.setItem("user_role", "CLIENT");
+      } else {
+        localStorage.setItem("user_role", "SELLER");
       }
 
       onClose();

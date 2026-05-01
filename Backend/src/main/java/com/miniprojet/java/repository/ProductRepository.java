@@ -32,4 +32,10 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
 
     // Produits d'un vendeur spécifique
     Page<Product> findBySeller_IdAndActifTrue(Long sellerId, Pageable pageable);
+    @Query("SELECT oi.product.id, oi.product.nomProduit, SUM(oi.quantite), SUM(oi.prixUnitaire * oi.quantite) " +
+            "FROM OrderItem oi " +
+            "WHERE oi.order.statut = com.miniprojet.java.model.OrderStatus.DELIVERED " +
+            "GROUP BY oi.product.id, oi.product.nomProduit " +
+            "ORDER BY SUM(oi.quantite) DESC")
+    List<Object[]> findTopSellingProducts(Pageable pageable);
 }

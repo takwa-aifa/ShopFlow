@@ -17,14 +17,21 @@ public class AuthResponse {
     @JsonProperty("refresh_token")
     private String refreshToken;
 
-    // Ajoutez ceci pour envoyer les infos au frontend
+    // Flat fields for easy frontend use
+    private Long userId;
+    private String name;
+    private String role;
+
+    // Optional nested user (can be removed if frontend doesn't need it)
     private UserInfo user;
 
     @Data
     @Builder
     public static class UserInfo {
+        private Long id;
         private String prenom;
         private String nom;
         private String email;
+        private String role;
     }
 }

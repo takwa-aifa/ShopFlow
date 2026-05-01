@@ -19,4 +19,5 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     Double avgNoteByProductId(@Param("productId") Long productId);
 
     List<Review> findByApprouveFalse();
+    List<Review> findByCustomer_Id(Long customerId);
 }
