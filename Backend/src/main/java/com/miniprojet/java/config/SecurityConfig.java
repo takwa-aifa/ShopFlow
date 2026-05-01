@@ -47,31 +47,20 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll()
+                        // 1. Autoriser le login et register
+                        .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/refresh").permitAll()
 
+                        // 2. PROTÉGER explicitement le changement de mot de passe
+                        .requestMatchers("/api/auth/change-password").authenticated()
+
+                        // 3. Le reste de tes configurations existantes
                         .requestMatchers("/swagger-ui/**", "/api-docs/**").permitAll()
-                        .requestMatchers(org.springframework.http.HttpMethod.GET,
-                                "/api/products/**").permitAll()
-                        .requestMatchers(org.springframework.http.HttpMethod.POST,
-                                "/api/products/**").hasAnyAuthority("ROLE_SELLER","ROLE_ADMIN")
-                        .requestMatchers(org.springframework.http.HttpMethod.PUT,
-                                "/api/products/**").hasAnyAuthority("ROLE_SELLER","ROLE_ADMIN")
-                        .requestMatchers(org.springframework.http.HttpMethod.DELETE,
-                                "/api/products/**").hasAnyAuthority("ROLE_SELLER","ROLE_ADMIN")
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/products/**").permitAll()
 
-                        .requestMatchers(
-                                "/api/products",
-                                "/api/products/**",
-                                "/api/categories",
-                                "/api/categories/**",
-                                "/api/upload",
-                                "/uploads/**"          // so product images are publicly accessible
-                        ).permitAll()
+                        // ... tes autres règles ...
 
-                        .requestMatchers("/api/dashboard/seller").hasAuthority("ROLE_SELLER")
                         .anyRequest().authenticated()
                 )
-
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

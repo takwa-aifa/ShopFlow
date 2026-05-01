@@ -25,7 +25,6 @@ public class AuthService {
             throw new AuthenticationException("Un compte existe déjà avec cet email.");
         }
 
-        // 1. Création de l'utilisateur
         User user = User.builder()
                 .prenom(request.getPrenom())
                 .nom(request.getNom())
@@ -37,7 +36,6 @@ public class AuthService {
 
         User savedUser = userRepository.save(user);
 
-        // 2. Création du profil vendeur si nécessaire
         if (request.getRole() == Role.SELLER && request.getSellerProfile() != null) {
             SellerProfile profile = SellerProfile.builder()
                     .user(savedUser)
@@ -48,7 +46,6 @@ public class AuthService {
             sellerProfileRepository.save(profile);
         }
 
-        // 3. Génération du vrai Token
         String token = jwtService.generateToken(savedUser);
 
         return AuthResponse.builder()
@@ -69,23 +66,18 @@ public class AuthService {
             throw new AuthenticationException("Identifiants incorrects.");
         }
 
-        // --- NOUVELLE GESTION DES ERREURS SPÉCIFIQUES (RÔLES) ---
-        String roleDemande = request.getRoleRequested(); // "CLIENT" ou "VENDEUR"
+        String roleDemande = request.getRoleRequested();
 
         if ("VENDEUR".equalsIgnoreCase(roleDemande)) {
             if (user.getRole() != Role.SELLER) {
                 throw new AuthenticationException("Ce compte n'est pas enregistré comme vendeur.");
             }
         } else if ("CLIENT".equalsIgnoreCase(roleDemande)) {
-            // Ici, on vérifie si l'utilisateur a un rôle autre que SELLER (ex: CUSTOMER ou USER)
-            // Adaptez selon vos rôles disponibles dans Role.java
             if (user.getRole() == Role.SELLER) {
                 throw new AuthenticationException("Ce compte est un compte vendeur. Connectez-vous via l'onglet Vendeur.");
             }
         }
-        // -------------------------------------------------------
 
-        // Génération du vrai Token
         String token = jwtService.generateToken(user);
 
         return AuthResponse.builder()
@@ -96,6 +88,28 @@ public class AuthService {
                         .email(user.getEmail())
                         .build())
                 .build();
+    }
+
+    // --- NOUVELLE MÉTHODE : CHANGEMENT DE MOT DE PASSE ---
+    @Transactional
+    public void changePassword(Long userId, ChangePasswordRequest request) {
+        // 1. Récupération de l'utilisateur
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new AuthenticationException("Utilisateur non trouvé."));
+
+        // 2. Vérification de l'ancien mot de passe
+        if (!passwordEncoder.matches(request.getOldPassword(), user.getMotDePasse())) {
+            throw new AuthenticationException("L'ancien mot de passe est incorrect.");
+        }
+
+        // 3. Vérification de la confirmation du nouveau mot de passe
+        if (!request.getNewPassword().equals(request.getConfirmPassword())) {
+            throw new AuthenticationException("Les nouveaux mots de passe ne correspondent pas.");
+        }
+
+        // 4. Mise à jour et hachage du nouveau mot de passe
+        user.setMotDePasse(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(user);
     }
 
     public AuthResponse refreshToken(String refreshToken) {

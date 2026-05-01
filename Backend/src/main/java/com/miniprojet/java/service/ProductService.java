@@ -79,25 +79,21 @@ public class ProductService {
 
     // PUT /api/products/{id} — modifier
     @Transactional
-    public ProductResponse updateProduct(Long id, ProductRequest request, User currentUser) {
+    public Product updateProduct(Long id, ProductRequest request, Long sellerId) {
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ProductNotFoundException(id));
+                .orElseThrow(() -> new ProductNotFoundException("Produit introuvable."));
 
-        checkOwnership(product, currentUser);
+        if (!product.getSeller().getId().equals(sellerId)) {
+            throw new AccessDeniedException("Action non autorisée.");
+        }
 
         product.setNomProduit(request.getNomProduit());
         product.setDescription(request.getDescription());
         product.setPrix(request.getPrix());
-        product.setPrixPromo(request.getPrixPromo());
         product.setStock(request.getStock());
-        product.setImageProduit(request.getImageProduit());
+        product.setImageProduit(request.getImageProduit()); // ← ligne critique
 
-        if (request.getSousCategorieId() != null) {
-            categoryRepository.findById(request.getSousCategorieId())
-                    .ifPresent(product::setSousCategorie);
-        }
-
-        return toResponse(productRepository.save(product));
+        return productRepository.save(product);
     }
 
     // DELETE /api/products/{id} — soft delete
@@ -139,6 +135,19 @@ public class ProductService {
 
         product.setPrixPromo(request.getPrixPromo());
         return toResponse(productRepository.save(product));
+    }
+    @Transactional
+    public void toggleStatus(Long productId, Long sellerId) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new ProductNotFoundException("Produit introuvable."));
+
+        // Vérification que le produit appartient bien au vendeur connecté
+        if (!product.getSeller().getId().equals(sellerId)) {
+            throw new AccessDeniedException("Action non autorisée.");
+        }
+
+        product.setActif(!product.isActif());
+        productRepository.save(product);
     }
 
     // GET /api/products/my — produits du vendeur connecté

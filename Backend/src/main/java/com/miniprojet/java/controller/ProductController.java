@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/products")  // <-- Add this if not already in your config
@@ -135,13 +136,13 @@ public class ProductController {
 
     @PutMapping("/{id}")
     @Operation(summary = "Modifier un produit")
-    public ResponseEntity<ProductResponse> update(
+    public ResponseEntity<Product> update(
             @PathVariable Long id,
             @Valid @RequestBody ProductRequest request,
             @AuthenticationPrincipal UserDetails userDetails) {
 
         return ResponseEntity.ok(
-                productService.updateProduct(id, request, resolve(userDetails)));
+                productService.updateProduct(id, request, resolve(userDetails).getId()));
     }
 
     @PutMapping("/{id}/promo")
@@ -171,5 +172,13 @@ public class ProductController {
     private User resolve(UserDetails userDetails) {
         return userRepository.findByEmail(userDetails.getUsername())
                 .orElseThrow(() -> new RuntimeException("Utilisateur introuvable"));
+    }
+    @PutMapping("/{id}/toggle-status")
+    @Operation(summary = "Activer / Désactiver un produit")
+    public ResponseEntity<?> toggleStatus(
+            @PathVariable Long id,
+            @AuthenticationPrincipal User currentUser) {
+        productService.toggleStatus(id, currentUser.getId());
+        return ResponseEntity.ok(Map.of("message", "Statut mis à jour"));
     }
 }
