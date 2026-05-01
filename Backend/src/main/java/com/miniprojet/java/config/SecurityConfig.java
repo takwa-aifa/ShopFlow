@@ -4,12 +4,11 @@ import com.miniprojet.java.service.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -17,8 +16,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
-import com.miniprojet.java.repository.UserRepository;
-import org.springframework.context.annotation.Lazy;
 
 import java.util.Arrays;
 
@@ -27,11 +24,8 @@ import java.util.Arrays;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    @Lazy // ADD THIS — breaks the cycle
+    @Lazy
     private final JwtAuthenticationFilter jwtAuthFilter;
-
-
-
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -53,12 +47,16 @@ public class SecurityConfig {
                         // 2. PROTÉGER explicitement le changement de mot de passe
                         .requestMatchers("/api/auth/change-password").authenticated()
 
-                        // 3. Le reste de tes configurations existantes
+                        // 3. Autoriser l'accès public aux images uploadées (FIX 403)
+                        .requestMatchers("/uploads/**").permitAll()
+
+                        // 4. Autoriser Swagger / API docs
                         .requestMatchers("/swagger-ui/**", "/api-docs/**").permitAll()
+
+                        // 5. GET sur les produits (public)
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/products/**").permitAll()
 
-                        // ... tes autres règles ...
-
+                        // Toute autre requête doit être authentifiée
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
@@ -66,14 +64,13 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // 5. Configuration CORS pour autoriser Next.js
     @Bean
     public CorsFilter corsFilter() {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         CorsConfiguration config = new CorsConfiguration();
 
         config.setAllowCredentials(true);
-        config.setAllowedOrigins(Arrays.asList("http://localhost:3000")); // URL de votre frontend Next.js
+        config.setAllowedOrigins(Arrays.asList("http://localhost:3000"));
         config.setAllowedHeaders(Arrays.asList("Origin", "Content-Type", "Accept", "Authorization"));
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
 

@@ -226,15 +226,14 @@ export default function Home() {
                   <div className="aspect-square bg-gray-100 dark:bg-zinc-800 relative overflow-hidden">
                     {imageUrl ? (
                       <img
-                        src={imageUrl}
-                        alt={product.nomProduit}
-                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        onError={(e) => {
-                          // Fallback si l'image ne charge pas
-                          e.currentTarget.style.display = "none";
-                          e.currentTarget.nextElementSibling?.removeAttribute("style");
-                        }}
-                      />
+                      src={
+                        product.imageProduit.startsWith("http")
+                          ? product.imageProduit
+                          : `${BACKEND_BASE}${product.imageProduit}`
+                      }
+                      alt={product.nomProduit}
+                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
                     ) : null}
                     {/* Placeholder — visible si pas d'image ou si onError */}
                     <div
