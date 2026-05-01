@@ -76,16 +76,26 @@ public class AuthService {
             if (user.getRole() == Role.SELLER) {
                 throw new AuthenticationException("Ce compte est un compte vendeur. Connectez-vous via l'onglet Vendeur.");
             }
+        }// In AuthService.java login(), add this branch:
+        else if ("ADMIN".equalsIgnoreCase(roleDemande)) {
+        if (user.getRole() != Role.ADMIN) {
+            throw new AuthenticationException("Ce compte n'est pas administrateur.");
         }
+    }
 
         String token = jwtService.generateToken(user);
 
         return AuthResponse.builder()
                 .accessToken(token)
+                .userId(user.getId())           // also useful for the frontend
+                .name(user.getPrenom() + " " + user.getNom())  // also useful
+                .role(user.getRole().name())    // ✅ "ADMIN", "SELLER", "CUSTOMER"
                 .user(AuthResponse.UserInfo.builder()
+                        .id(user.getId())
                         .prenom(user.getPrenom())
                         .nom(user.getNom())
                         .email(user.getEmail())
+                        .role(user.getRole().name())
                         .build())
                 .build();
     }
